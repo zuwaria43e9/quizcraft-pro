@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizCraft Pro — Technical Assessment & Mastery Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <header class="top-nav">
+    <div class="brand-mark">
+      <span class="brand-dot"></span>
+      <span>QuizCraft <strong>PRO</strong></span>
+    </div>
+    <div class="nav-meta">
+      <span class="nav-pill">Interactive Assessment Suite</span>
+      <span class="nav-pill mono">Shortcuts: 1–4 • ←/→ • Enter</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- STEP 1: START & CONFIGURATION VIEW -->
+    <section id="start-screen" class="card hero-card">
+      <div class="hero-header">
+        <span class="eyebrow">Professional Skill Calibration</span>
+        <h1>Sharpen Engineering & AI Fundamentals</h1>
+        <p class="subtitle">
+          Select a specialization track, tune your pacing and difficulty, and get an analytical score report with domain-level insights and detailed explanations.
+        </p>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label-row">
+          <span class="section-label">1. Choose a Specialization Topic</span>
+          <span id="selected-topic-summary" class="helper-text">All Specializations • 12 Questions</span>
+        </div>
+        <div id="topic-cards-grid" class="topic-grid" role="radiogroup" aria-label="Choose a quiz topic"></div>
+      </div>
+
+      <div class="section-block">
+        <span class="section-label">2. Configure Session Rules</span>
+        <div class="controls-grid">
+          <div class="field">
+            <label for="difficulty-select">Difficulty Tier</label>
+            <select id="difficulty-select">
+              <option value="All">All Tiers (Foundational → Advanced)</option>
+              <option value="Easy">Foundational (Easy)</option>
+              <option value="Medium">Applied Engineering (Medium)</option>
+              <option value="Hard">Systems & Architecture (Hard)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="timer-select">Time Per Question</label>
+            <select id="timer-select">
+              <option value="30" selected>30 Seconds (Standard)</option>
+              <option value="20">20 Seconds (Sprint)</option>
+              <option value="60">60 Seconds (Deep Dive)</option>
+              <option value="0">Untimed (Self-Paced)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggles-row">
+          <label class="toggle-card">
+            <input type="checkbox" id="instant-feedback-toggle" checked />
+            <div>
+              <strong>Instant Explanations</strong>
+              <span>Reveal rationale immediately after selecting an option</span>
+            </div>
+          </label>
+
+          <label class="toggle-card">
+            <input type="checkbox" id="shuffle-toggle" checked />
+            <div>
+              <strong>Shuffle Question Order</strong>
+              <span>Randomize sequence on every new attempt</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="start-footer">
+        <div class="scoring-note">
+          <span class="mono">Scoring:</span> 100 pts base + streak bonus per correct answer • Accuracy & topic mastery tracked
+        </div>
+        <button id="start-btn" class="btn primary lg" type="button">Launch Assessment →</button>
+      </div>
+    </section>
+
+    <!-- STEP 2: ACTIVE QUIZ ENGINE -->
+    <section id="quiz-screen" class="card hidden">
+      <div class="quiz-topbar">
+        <div class="topbar-left">
+          <span id="progress-text" class="pill primary-pill mono">Q 1 / 5</span>
+          <span id="topic-badge" class="pill">Topic</span>
+          <span id="difficulty-badge" class="pill subtle-pill">Tier</span>
+        </div>
+        <div class="topbar-right">
+          <span id="streak-badge" class="pill streak-pill mono">🔥 Streak: 0</span>
+          <span id="timer-text" class="pill timer-pill mono">30s</span>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div id="question-dots" class="dots-row" aria-label="Question jump map"></div>
+
+      <h2 id="question-text" class="question-title"></h2>
+
+      <div id="options-container" class="options-list"></div>
+
+      <div id="feedback-box" class="feedback-box hidden"></div>
+
+      <div class="quiz-footer">
+        <button id="prev-btn" class="btn ghost" type="button">← Previous</button>
+        <div class="right-actions">
+          <button id="next-btn" class="btn secondary" type="button">Next →</button>
+          <button id="submit-btn" class="btn primary" type="button">Finish & Score</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: RESULTS & ANALYTICS REPORT -->
+    <section id="results-screen" class="card hidden">
+      <div class="results-banner">
+        <span id="rank-badge" class="badge">Calibration Tier</span>
+        <h2>Assessment Score Report</h2>
+        <p id="score-headline" class="score-big"></p>
+        <p id="rank-description" class="subtitle compact"></p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">Points Earned</span>
+          <strong id="stat-points" class="mono">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Accuracy</span>
+          <strong id="stat-accuracy" class="mono">0%</strong>
+        </div>
+        <div class="stat-box success">
+          <span class="stat-label">Correct</span>
+          <strong id="stat-correct" class="mono">0</strong>
+        </div>
+        <div class="stat-box danger">
+          <span class="stat-label">Incorrect / Skip</span>
+          <strong id="stat-missed" class="mono">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Best Streak</span>
+          <strong id="stat-streak" class="mono">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Time Elapsed</span>
+          <strong id="stat-time" class="mono">0s</strong>
+        </div>
+      </div>
+
+      <div class="breakdown-panel">
+        <h3>Performance by Topic</h3>
+        <div id="topic-breakdown-list" class="breakdown-list"></div>
+      </div>
+
+      <div class="review-toolbar">
+        <h3>Detailed Question Review</h3>
+        <div class="filter-group" role="tablist" aria-label="Filter reviewed questions">
+          <button type="button" class="filter-btn active" data-filter="all">All</button>
+          <button type="button" class="filter-btn" data-filter="correct">Correct</button>
+          <button type="button" class="filter-btn" data-filter="incorrect">Needs Review</button>
+        </div>
+      </div>
+
+      <div id="review-container" class="review-list"></div>
+
+      <div id="action-toast" class="toast hidden" role="status"></div>
+
+      <div class="results-actions">
+        <button id="copy-report-btn" class="btn ghost" type="button">Copy Summary</button>
+        <button id="retry-btn" class="btn secondary" type="button">Retry Same Set</button>
+        <button id="home-btn" class="btn primary" type="button">New Topic</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
